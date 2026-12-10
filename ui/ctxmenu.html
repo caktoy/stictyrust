@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Menu</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="ctx-menu standalone visible" id="ctxMenu">
+      <button type="button" class="ctx-item" data-action="cut">Cut</button>
+      <button type="button" class="ctx-item" data-action="copy">Copy</button>
+      <button type="button" class="ctx-item" data-action="paste">Paste</button>
+      <div class="ctx-sep"></div>
+      <button type="button" class="ctx-item" data-action="bold"><b>Bold</b></button>
+      <button type="button" class="ctx-item" data-action="italic"><i>Italic</i></button>
+      <button type="button" class="ctx-item" data-action="underline"><u>Underline</u></button>
+      <div class="ctx-sep"></div>
+      <button type="button" class="ctx-item" data-action="protect">Protect selection (blur)</button>
+      <div class="ctx-sep"></div>
+      <button type="button" class="ctx-item ctx-item-toggle" id="darkToggleBtn">
+        <span>Dark appearance</span>
+        <span class="ctx-check" aria-hidden="true">✓</span>
+      </button>
+      <div class="ctx-sep"></div>
+      <div class="ctx-label">Note color</div>
+      <div class="ctx-colors" id="ctxColors"></div>
+      <div class="ctx-sep"></div>
+      <button type="button" class="ctx-item danger" data-action="delete-note">Delete</button>
+    </div>
+    <script src="ctxmenu.js"></script>
+  </body>
+</html>

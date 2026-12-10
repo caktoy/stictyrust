@@ -1,0 +1,13 @@
+{
+  "identifier": "default",
+  "description": "Default capability granted to every sticky-note window",
+  "windows": ["*"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-always-on-top",
+    "core:window:allow-close",
+    "core:window:allow-hide",
+    "core:window:allow-show"
+  ]
+}

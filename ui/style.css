@@ -1,0 +1,409 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--note-color, #fff59d);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.note-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 34px;
+  padding: 0 8px;
+  background: rgba(0, 0, 0, 0.06);
+  cursor: grab;
+  user-select: none;
+}
+
+.note-header:active {
+  cursor: grabbing;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  padding: 0;
+}
+
+.swatch.active {
+  outline: 2px solid rgba(0, 0, 0, 0.45);
+  outline-offset: 1px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.icon-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.6);
+  transition: background 0.12s ease;
+}
+
+.icon-btn:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.icon-btn.active {
+  background: rgba(0, 0, 0, 0.18);
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.icon-btn.danger:hover {
+  background: #e05353;
+  color: #fff;
+}
+
+.pin-btn svg {
+  transform: rotate(90deg);
+  transform-origin: 50% 50%;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pin-btn.active svg {
+  transform: rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-btn svg {
+    transition: none;
+  }
+}
+
+.note-body {
+  flex: 1;
+  width: 100%;
+  border: none;
+  outline: none;
+  overflow-y: auto;
+  background: transparent;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(0, 0, 0, 0.82);
+  font-family: inherit;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.note-body:empty:before {
+  content: attr(data-placeholder);
+  color: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.note-body img {
+  max-width: 100%;
+  display: block;
+  border-radius: 6px;
+  margin: 6px 0;
+  cursor: pointer;
+}
+
+.note-body img.selected {
+  outline: 2px solid rgba(0, 0, 0, 0.4);
+  outline-offset: 2px;
+}
+
+.note-body b,
+.note-body strong {
+  font-weight: 700;
+}
+
+.note-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.note-body::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+}
+
+.float-toolbar {
+  position: fixed;
+  display: none;
+  gap: 2px;
+  padding: 4px;
+  background: #2b2b2b;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  z-index: 50;
+}
+
+.float-toolbar.visible {
+  display: flex;
+}
+
+.float-toolbar button {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #f1f1f1;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.float-toolbar button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.float-toolbar button.active {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.toolbar-sep {
+  width: 1px;
+  margin: 3px 2px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+#toolbarProtectBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- Privacy: blurred/pixelated protected text --- */
+.protected-text {
+  cursor: pointer;
+  border-radius: 3px;
+  filter: blur(5px);
+  background: rgba(0, 0, 0, 0.06);
+  transition: filter 0.15s ease;
+}
+
+.protected-text.revealed {
+  filter: none;
+  background: transparent;
+}
+
+/* --- Image resize handle: a small ring tinted with the note's own color --- */
+.img-handle {
+  position: fixed;
+  display: none;
+  width: 13px;
+  height: 13px;
+  background: #fff;
+  border: 2px solid var(--note-color, #e0b400);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  cursor: nwse-resize;
+  z-index: 60;
+}
+
+.img-handle.visible {
+  display: block;
+}
+
+/* --- Custom right-click menu: now its own small OS window (see ctxmenu.html),
+   not an in-page overlay — that's the only way it can render in full even
+   when the originating note window is smaller than the menu itself. --- */
+.ctx-menu {
+  position: fixed;
+  display: none;
+  flex-direction: column;
+  min-width: 168px;
+  max-height: calc(100vh - 8px);
+  overflow-y: auto;
+  background: #fffdf6;
+  color: #3a2f22;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow:
+    0 10px 28px rgba(40, 28, 10, 0.28),
+    0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  border: 1px solid rgba(58, 47, 34, 0.08);
+  font-size: 13px;
+  z-index: 100;
+  user-select: none;
+}
+
+.ctx-menu.visible {
+  display: flex;
+}
+
+/* The standalone ctxmenu.html page: the menu IS the whole window, so it
+   just fills it instead of being positioned/clamped via JS. The window is
+   sized in Rust to fit the content exactly, so no scrollbar here either —
+   if it ever ran short, growing the Rust-side window size is the fix, not
+   scrolling. */
+.ctx-menu.standalone {
+  position: static;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ctx-menu::-webkit-scrollbar {
+  width: 7px;
+}
+
+.ctx-menu::-webkit-scrollbar-thumb {
+  background: rgba(58, 47, 34, 0.25);
+  border-radius: 4px;
+}
+
+html.dark .ctx-menu::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.ctx-item {
+  all: unset;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.ctx-item:hover {
+  background: rgba(255, 214, 51, 0.38);
+}
+
+.ctx-sep {
+  height: 1px;
+  margin: 5px 4px;
+  background: rgba(58, 47, 34, 0.12);
+}
+
+.ctx-label {
+  padding: 2px 10px 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(58, 47, 34, 0.5);
+}
+
+.ctx-colors {
+  display: flex;
+  gap: 8px;
+  padding: 2px 10px 4px;
+}
+
+.ctx-colors .swatch {
+  width: 18px;
+  height: 18px;
+}
+
+.ctx-item.danger {
+  color: #b23a3a;
+}
+
+.ctx-item.danger:hover {
+  background: #e05353;
+  color: #fff;
+}
+
+.ctx-item-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ctx-check {
+  opacity: 0;
+  font-size: 12px;
+}
+
+.ctx-item-toggle.active .ctx-check {
+  opacity: 1;
+}
+
+/* ============ Dark appearance ============
+   Applied on <html class="dark">. app.js computes a darkened variant of the
+   note's own pastel color (--note-color-dark) so each note keeps its
+   identity but reads comfortably on a dark background; text/menus switch
+   to light-on-dark separately (a CSS filter on .note would also dim the
+   text itself, so we swap the background color directly instead). */
+html.dark .note {
+  background: var(--note-color-dark, #332d23);
+}
+
+html.dark .note-body {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+html.dark .note-body:empty:before {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+html.dark .icon-btn {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+html.dark .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .icon-btn.active {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+html.dark .protected-text {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .ctx-menu {
+  background: #2a241f;
+  color: #ecdfc9;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+html.dark .ctx-item:hover {
+  background: rgba(255, 214, 51, 0.22);
+}
+
+html.dark .ctx-sep {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .ctx-label {
+  color: rgba(255, 255, 255, 0.5);
+}
