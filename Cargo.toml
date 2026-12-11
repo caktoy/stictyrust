@@ -1,8 +1,8 @@
 [package]
 name = "sticky-notes-rs"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
-description = "StictyRust \u2014 a lightweight, modern sticky-notes widget for Windows"
+description = "StictyRust \u2014 a lightweight, modern sticky-notes widget for Windows, macOS, and Linux"
 license = "MIT"
 default-run = "StictyRust"
 
