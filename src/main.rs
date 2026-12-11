@@ -1,3 +1,9 @@
+// Suppresses the console window that Windows otherwise always opens
+// alongside a Rust binary (the default "console" subsystem). Only applied
+// in release builds, so `println!`/`dbg!` output is still visible while
+// developing with `cargo tauri dev` / debug builds.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod commands;
 mod note;
 mod settings;
